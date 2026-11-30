@@ -3,8 +3,8 @@
 // HOW TO EDIT
 // - The FIRST option is always the correct answer. The app shuffles the
 //   options for every question, so players never see it first by default.
-// - Each category needs at least 13 questions: round 1 uses one from each
-//   category, and the underdogs may pick the same category in all four votes
+// - Each category needs at least 13 questions: round 1 uses one question
+//   from three different categories, and the underdogs may pick the same category in all four votes
 //   (4 votes x 3 questions = 12, plus 1 from round 1).
 // - Keep answers short; they have to fit on a phone button.
 
@@ -12,6 +12,8 @@ window.QUIZ_CATEGORIES = [
   { id: "traditions", name: "Christmas traditions",   emoji: "🎄" },
   { id: "tech",       name: "Tech & AI",              emoji: "🤖" },
   { id: "films",      name: "Christmas films & music", emoji: "🎬" },
+  { id: "science",    name: "Science & nature",       emoji: "🔬" },
+  { id: "office",     name: "Office life",            emoji: "💼" },
 ];
 
 window.QUIZ_QUESTIONS = {
@@ -108,5 +110,66 @@ window.QUIZ_QUESTIONS = {
       options: ["Jingle Bells", "Silent Night", "White Christmas", "Deck the Halls"] },
     { q: "In which year was Band Aid's 'Do They Know It's Christmas?' first released?",
       options: ["1984", "1981", "1987", "1990"] },
+  ],
+  science: [
+    { q: "What is the closest star to Earth?",
+      options: ["The Sun", "Proxima Centauri", "Sirius", "Polaris"] },
+    { q: "How many bones does an adult human have?",
+      options: ["206", "186", "226", "256"] },
+    { q: "Which gas do plants take in from the air to make their food?",
+      options: ["Carbon dioxide", "Oxygen", "Nitrogen", "Helium"] },
+    { q: "What is the largest organ of the human body?",
+      options: ["The skin", "The liver", "The brain", "The lungs"] },
+    { q: "How many hearts does an octopus have?",
+      options: ["Three", "One", "Two", "Five"] },
+    { q: "What is the chemical symbol for gold?",
+      options: ["Au", "Ag", "Go", "Gd"] },
+    { q: "Which planet has the most known moons?",
+      options: ["Saturn", "Jupiter", "Uranus", "Neptune"] },
+    { q: "What is the hardest natural substance on Earth?",
+      options: ["Diamond", "Quartz", "Granite", "Titanium"] },
+    { q: "Male reindeer usually shed their antlers in early winter. So Santa's reindeer, with antlers at Christmas, are most likely…",
+      options: ["Female", "Male", "Too young to tell", "Elves in costume"] },
+    { q: "At which temperature do Celsius and Fahrenheit show the same number?",
+      options: ["−40", "0", "32", "100"] },
+    { q: "Which gas makes up most of the air we breathe?",
+      options: ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"] },
+    { q: "Roughly how long does sunlight take to reach Earth?",
+      options: ["About 8 minutes", "About 8 seconds", "About 1 hour", "About 1 day"] },
+    { q: "What is a baby kangaroo called?",
+      options: ["Joey", "Kit", "Cub", "Calf"] },
+    { q: "Which blood type is known as the universal donor?",
+      options: ["O negative", "AB positive", "A negative", "O positive"] },
+  ],
+
+  office: [
+    { q: "Which company invented the Post-it Note?",
+      options: ["3M", "Xerox", "IBM", "Staples"] },
+    { q: "Which company was originally called 'BackRub'?",
+      options: ["Google", "Yahoo", "Facebook", "Amazon"] },
+    { q: "In an email, what does 'Bcc' stand for?",
+      options: ["Blind carbon copy", "Basic company contact", "Back channel copy", "Bulk carbon copy"] },
+    { q: "Which of these was invented first?",
+      options: ["The fax machine", "The telephone", "The light bulb", "The radio"] },
+    { q: "Which Microsoft program was called 'Presenter' while it was being developed?",
+      options: ["PowerPoint", "Excel", "Word", "Outlook"] },
+    { q: "In office jargon, what does it mean to 'boil the ocean'?",
+      options: ["Attempt something impossibly big", "Work late into the night", "Cancel a project", "Turn up the heat in a meeting"] },
+    { q: "What does 'KPI' stand for?",
+      options: ["Key performance indicator", "Key project initiative", "Known process issue", "Key planning input"] },
+    { q: "Which company was founded in a garage in Palo Alto in 1939?",
+      options: ["Hewlett-Packard", "Apple", "Intel", "Oracle"] },
+    { q: "Clippy, Microsoft Office's famous assistant, was shaped like what?",
+      options: ["A paperclip", "A stapler", "A pencil", "A dog"] },
+    { q: "In an email, what does 'EOD' usually mean?",
+      options: ["End of day", "End of discussion", "Every other day", "Estimated order date"] },
+    { q: "What does the keyboard shortcut Ctrl + Z do?",
+      options: ["Undo", "Redo", "Save", "Zoom"] },
+    { q: "In which US city was Microsoft founded in 1975?",
+      options: ["Albuquerque", "Seattle", "San Francisco", "Boston"] },
+    { q: "What did Amazon sell when it first started?",
+      options: ["Books", "Music CDs", "Electronics", "Toys"] },
+    { q: "In Excel, what does the error #DIV/0! tell you?",
+      options: ["You divided by zero", "The column is too narrow", "A formula refers to itself", "A value is missing"] },
   ],
 };
