@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#0d2b20">
 <meta name="robots" content="noindex">
 <title>The Underdog Christmas Quiz</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐶</text></svg>">
+<link rel="icon" type="image/svg+xml" href="dog.svg">
+<link rel="apple-touch-icon" href="dog.svg">
 <style>
   :root {
     --bg: #0d2b20; --bg2: #133a2b; --card: #184634; --line: #24604a;
@@ -27,7 +28,10 @@
   @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
   #app { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 14px 16px 120px; min-height: 100vh; }
   h1 { font-size: clamp(26px, 6vw, 46px); line-height: 1.1; margin: 8px 0 4px; }
-  h1 .dog { display: inline-block; transform: rotate(-8deg); }
+  h1 .dog { height: 1.35em; vertical-align: -0.3em; }
+  .dogi { height: 1.3em; width: auto; vertical-align: -0.3em; }
+  .udbadge .dogi { height: 1.4em; vertical-align: -0.4em; }
+  .herodog { width: min(36vw, 150px); height: auto; }
   h2 { font-size: clamp(20px, 4.5vw, 34px); margin: 10px 0; line-height: 1.2; }
   .muted { color: var(--muted); }
   .center { text-align: center; }
@@ -240,7 +244,7 @@ function boardHtml(S, meId, limit) {
   return `<ol class="board">${list.map(p => `
     <li class="${p.id === meId ? "me" : ""} ${showUd && p.underdog ? "ud" : ""}">
       <span class="rank">${p.rank}</span><span class="nm">${esc(p.name)}</span>
-      ${showUd && p.underdog ? `<span class="udbadge">🐶 underdog</span>` : ""}
+      ${showUd && p.underdog ? `<span class="udbadge"><img class="dogi" src="dog.svg" alt=""> underdog</span>` : ""}
       ${S.phase === "leaderboard" && p.last && p.last.points ? `<span class="delta">+${p.last.points}</span>` : `<span class="delta"></span>`}
       <span class="pts">${p.score}</span></li>`).join("")}</ol>`;
 }
@@ -250,7 +254,7 @@ function sharedView(S, mode, local) {
   if (S.phase === "lobby") {
     const url = joinUrl(S.code);
     return `<div class="topline"><span class="tag">Lobby</span><span>${connDot()}</span></div>
-      <h1 class="center"><span class="dog">🐶</span> The Underdog Christmas Quiz</h1>
+      <h1 class="center"><img class="dog" src="dog.svg" alt=""> The Underdog Christmas Quiz</h1>
       <div class="lobby-grid"><div class="center">
         <div class="muted">Scan to join</div>
         <div class="qr">${qrSvg(url)}</div>
@@ -260,7 +264,7 @@ function sharedView(S, mode, local) {
         <h2 class="center">${S.players.length} player${S.players.length === 1 ? "" : "s"} in</h2>
         <div class="chips">${S.players.map(p => `<span class="chip">${esc(p.name)}${isHost ? `<button data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>` : ""}</span>`).join("") || `<span class="muted">Waiting for the first brave elf…</span>`}</div>
         <div class="card small"><b>How it works:</b> 15 questions in 5 rounds. Faster correct answers score more.
-          Before rounds 2–5, the <b>three lowest scorers</b> 🐶 vote on the next category.</div>
+          Before rounds 2–5, the <b>three lowest scorers</b> <img class="dogi" src="dog.svg" alt=""> vote on the next category.</div>
         ${isHost ? `<p class="small muted center">Big-screen view: <a href="${esc(screenUrl(S.code))}" target="_blank">${esc(screenUrl(S.code).replace(/^https?:\/\//, ""))}</a></p>` : ""}
       </div></div>`;
   }
@@ -279,13 +283,13 @@ function sharedView(S, mode, local) {
   }
   if (S.phase === "leaderboard") {
     return header(S) + `<h2 class="center">Leaderboard</h2>${boardHtml(S, null, 12)}
-      ${S.voteNext ? `<p class="center">🐶 The underdogs pick the category for round ${S.round + 1}!</p>` : ""}`;
+      ${S.voteNext ? `<p class="center"><img class="dogi" src="dog.svg" alt=""> The underdogs pick the category for round ${S.round + 1}!</p>` : ""}`;
   }
   if (S.phase === "vote" || S.phase === "voteResult") {
     const v = S.vote, res = S.phase === "voteResult";
     const names = v.voters.map(id => (S.players.find(p => p.id === id) || {}).name).filter(Boolean);
     return `<div class="topline"><span class="tag">Underdog vote · round ${v.round}</span><span>${connDot()}</span></div>
-      <h2 class="center">${res ? "The underdogs have chosen!" : "🐶 The underdogs are choosing…"}</h2>
+      <h2 class="center">${res ? "The underdogs have chosen!" : "<img class='dogi' src='dog.svg' alt=''> The underdogs are choosing…"}</h2>
       <p class="center muted">${names.map(esc).join(", ")}</p>
       ${res ? "" : `<div class="bigtimer" data-deadline="${local.voteEnd}"></div><p class="center muted">${v.votedCount}/${v.voters.length} voted</p>`}
       <div class="cats">${CATS.map(c => `<div class="cat btn ${res && v.winner === c.id ? "win" : ""}"><span class="em">${c.emoji}</span><span>${esc(c.name)}</span>
@@ -436,7 +440,7 @@ function nextLabel() {
     case "lobby": return Object.keys(G.players).length ? "Start the quiz ▶" : "Waiting for players…";
     case "question": return "End timer";
     case "reveal": return "Leaderboard ▶";
-    case "leaderboard": return G.qNo >= TOTAL ? "Final results 🏆" : G.qNo % PER_ROUND === 0 ? "Underdog vote 🐶" : "Next question ▶";
+    case "leaderboard": return G.qNo >= TOTAL ? "Final results 🏆" : G.qNo % PER_ROUND === 0 ? "Underdog vote <img class='dogi' src='dog.svg' alt=''>" : "Next question ▶";
     case "vote": return "End vote";
     case "voteResult": return `Start round ${G.round} ▶`;
     default: return "";
@@ -483,7 +487,7 @@ function renderHost() {
   const bar = `<div class="hostbar">
       <button class="ghost" data-act="menu" aria-label="Menu">☰</button>
       ${G.phase === "final" ? `<button class="main" data-act="newgame">New game</button>` :
-        `<button class="main" data-act="next" ${canNext ? "" : "disabled"}>${esc(label)}</button>`}</div>`;
+        `<button class="main" data-act="next" ${canNext ? "" : "disabled"}>${label}</button>`}</div>`;
   paint(sharedView(S, "host", local) + bar + (menuOpen ? menuHtml() : ""));
 }
 let menuOpen = false;
@@ -534,7 +538,7 @@ function confirmAbandon() {
 function hostEntry() {
   const saved = store.get(HOST_KEY);
   if (saved && saved.v === 1 && Date.now() - saved.created < 12 * 3600e3 && saved.phase !== "final") {
-    paint(`<h1 class="center"><span class="dog">🐶</span> Host</h1><div class="card stack center">
+    paint(`<h1 class="center"><img class="dog" src="dog.svg" alt=""> Host</h1><div class="card stack center">
       <p>You have a game in progress: <b class="gold">${esc(saved.code)}</b><br><span class="muted">${Object.keys(saved.players).length} players · question ${saved.qNo}/${TOTAL}</span></p>
       <button class="wide" data-act="resume">Resume game ${esc(saved.code)}</button>
       <button class="ghost wide" data-act="fresh">Start a new game</button></div>`);
@@ -621,9 +625,9 @@ function playerClick(e) {
 }
 
 function renderPlayer() {
-  const top = `<div class="topline"><span class="tag">🐶 Underdog Quiz · ${esc(P.code)}</span><span>${P.name ? esc(P.name) : ""}${connDot()}</span></div>`;
+  const top = `<div class="topline"><span class="tag"><img class="dogi" src="dog.svg" alt=""> Underdog Quiz · ${esc(P.code)}</span><span>${P.name ? esc(P.name) : ""}${connDot()}</span></div>`;
   if (!P.name) {
-    return paint(top + `<h1 class="center" style="margin-top:8vh"><span class="dog">🐶</span><br>The Underdog Christmas Quiz</h1>
+    return paint(top + `<h1 class="center" style="margin-top:8vh"><img class="dog" src="dog.svg" alt=""><br>The Underdog Christmas Quiz</h1>
       <form class="card stack"><label class="muted" for="nm">Your name</label>
       <input id="nm" name="name" maxlength="16" autocomplete="nickname" placeholder="e.g. Rudolf" required>
       <button class="wide" type="submit">Join the quiz</button></form>`);
@@ -639,7 +643,7 @@ function renderPlayer() {
   const rankLine = `<p class="center muted">You're <b class="gold">#${me.rank}</b> of ${n} with <b>${me.score}</b> points</p>`;
   if (S.phase === "lobby") return paint(top + `<div class="hero">🎄</div><h2 class="center">You're in, ${esc(me.name)}!</h2>
     <p class="center muted">${n} player${n === 1 ? "" : "s"} waiting. Watch the host — the quiz starts soon.</p>
-    <div class="card small">Faster correct answers score more. Before rounds 2–5, the three lowest scorers 🐶 choose the next category.</div>`);
+    <div class="card small">Faster correct answers score more. Before rounds 2–5, the three lowest scorers <img class="dogi" src="dog.svg" alt=""> choose the next category.</div>`);
 
   const cat = S.q ? catById(S.q.cat) : null;
   const qHead = `<div class="topline"><span class="tag">Q ${S.qNo}/${TOTAL}</span>${cat ? `<span class="tag">${cat.emoji} ${esc(cat.name)}</span>` : ""}</div>`;
@@ -666,8 +670,8 @@ function renderPlayer() {
       : `<div class="hero">⏰</div><div class="result bad">Too slow!</div>`;
     const extra = S.phase === "leaderboard"
       ? `<h2 class="center">Leaderboard</h2>${boardHtml(S, P.pid, 5)}${S.voteNext ? (me.underdog
-          ? `<div class="card center"><b>🐶 You're an underdog!</b><br>You'll get to vote for the next category.</div>`
-          : `<p class="center muted">🐶 The underdogs choose the next category…</p>`) : ""}`
+          ? `<div class="card center"><b><img class="dogi" src="dog.svg" alt=""> You're an underdog!</b><br>You'll get to vote for the next category.</div>`
+          : `<p class="center muted"><img class="dogi" src="dog.svg" alt=""> The underdogs choose the next category…</p>`) : ""}`
       : `<p class="center">Answer: <b>${correctText}</b></p>`;
     return paint(top + qHead + verdict + rankLine + extra);
   }
@@ -675,19 +679,19 @@ function renderPlayer() {
     const v = S.vote, isVoter = v.voters.includes(P.pid), mine = myVote[v.round];
     if (!isVoter) {
       const names = v.voters.map(id => (S.players.find(p => p.id === id) || {}).name).filter(Boolean);
-      return paint(top + `<div class="hero">🐶</div><h2 class="center">The underdogs are choosing…</h2>
+      return paint(top + `<div class="hero"><img class="herodog" src="dog.svg" alt=""></div><h2 class="center">The underdogs are choosing…</h2>
         <p class="center muted">${names.map(esc).join(", ")}</p><div class="bigtimer" data-deadline="${local.voteEnd}"></div>${rankLine}`);
     }
     if (mine) return paint(top + `<div class="hero">🗳️</div><h2 class="center">Vote cast: ${catById(mine).emoji} ${esc(catById(mine).name)}</h2>
       <p class="center muted">${v.votedCount}/${v.voters.length} underdogs have voted</p><div class="bigtimer" data-deadline="${local.voteEnd}"></div>`);
-    return paint(top + `<h2 class="center">🐶 You're an underdog!</h2><p class="center">Pick the category for round ${v.round}:</p>
+    return paint(top + `<h2 class="center"><img class="dogi" src="dog.svg" alt=""> You're an underdog!</h2><p class="center">Pick the category for round ${v.round}:</p>
       <div class="bigtimer" data-deadline="${local.voteEnd}" style="font-size:44px"></div>
       <div class="cats">${CATS.map(c => `<button class="cat" data-vote="${c.id}"><span class="em">${c.emoji}</span><span>${esc(c.name)}</span></button>`).join("")}</div>`);
   }
   if (S.phase === "voteResult") {
     const c = catById(S.vote.winner);
     return paint(top + `<div class="hero">${c.emoji}</div><h2 class="center">Round ${S.vote.round}: ${esc(c.name)}</h2>
-      <p class="center muted">${S.vote.random ? (S.vote.votedCount ? "It was a tie — Santa flipped a coin." : "Nobody voted — Santa picked at random.") : "Chosen by the underdogs 🐶"}</p>${rankLine}`);
+      <p class="center muted">${S.vote.random ? (S.vote.votedCount ? "It was a tie — Santa flipped a coin." : "Nobody voted — Santa picked at random.") : "Chosen by the underdogs <img class='dogi' src='dog.svg' alt=''>"}</p>${rankLine}`);
   }
   if (S.phase === "final") return paint(top + `<div class="result" style="margin-top:12px">You finished <span class="gold">#${me.rank}</span>!</div>` + finalHtml(S, P.pid));
   paint(top);
@@ -711,7 +715,7 @@ function startScreen(code) {
 
 // ---------- LANDING ----------
 function landing() {
-  paint(`<h1 class="center" style="margin-top:8vh"><span class="dog">🐶</span><br>The Underdog Christmas Quiz</h1>
+  paint(`<h1 class="center" style="margin-top:8vh"><img class="dog" src="dog.svg" alt=""><br>The Underdog Christmas Quiz</h1>
     <form class="card stack" id="joinf"><label class="muted" for="rc">Room code</label>
       <input id="rc" name="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" required style="letter-spacing:.2em;text-transform:uppercase">
       <button class="wide" type="submit">Join a game</button></form>
