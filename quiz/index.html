@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2b20">
+<meta name="robots" content="noindex">
+<title>The Underdog Christmas Quiz</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐶</text></svg>">
+<style>
+  :root {
+    --bg: #0d2b20; --bg2: #133a2b; --card: #184634; --line: #24604a;
+    --text: #fdf8ee; --muted: #b9cfc3; --gold: #f4c542; --red: #d7263d;
+    --a0: #e21b3c; --a1: #1368ce; --a2: #c98a00; --a3: #26890c;
+    --ok: #2fbf71; --bad: #e5484d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(120% 80% at 50% 0%, var(--bg2), var(--bg) 70%) fixed;
+    color: var(--text); -webkit-tap-highlight-color: transparent;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  #snow i { position: absolute; top: -2vh; color: #fff; opacity: .5; animation: fall linear infinite; font-style: normal; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+  #app { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 14px 16px 120px; min-height: 100vh; }
+  h1 { font-size: clamp(26px, 6vw, 46px); line-height: 1.1; margin: 8px 0 4px; }
+  h1 .dog { display: inline-block; transform: rotate(-8deg); }
+  h2 { font-size: clamp(20px, 4.5vw, 34px); margin: 10px 0; line-height: 1.2; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+  .gold { color: var(--gold); }
+  .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+  .topline { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+  .conn { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); display: inline-block; margin-left: 6px; vertical-align: middle; }
+  .conn.on { background: var(--ok); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin: 12px 0; }
+  button, .btn {
+    font: inherit; font-weight: 700; font-size: 18px; border: 0; border-radius: 14px; min-height: 52px; padding: 12px 20px;
+    background: var(--gold); color: #2a1d00; cursor: pointer; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button.red { background: var(--red); color: #fff; }
+  input {
+    font: inherit; font-size: 20px; width: 100%; min-height: 54px; padding: 12px 14px; border-radius: 14px;
+    border: 2px solid var(--line); background: #0a2219; color: var(--text); text-align: center;
+  }
+  input:focus { outline: none; border-color: var(--gold); }
+  .stack > * + * { margin-top: 12px; }
+  .wide { width: 100%; }
+  .qr { background: #fff; border-radius: 16px; padding: 10px; width: min(70vw, 300px); margin: 10px auto; }
+  .qr svg { display: block; width: 100%; height: auto; }
+  .code { font-size: clamp(36px, 9vw, 64px); font-weight: 800; letter-spacing: .15em; color: var(--gold); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-weight: 600; animation: pop .3s ease; }
+  .chip button { min-height: 0; padding: 0 0 0 8px; background: none; color: var(--muted); font-size: 16px; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  .qtext { font-size: clamp(22px, 5vw, 40px); font-weight: 800; line-height: 1.25; margin: 14px 0; text-align: center; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 10px; text-align: left; color: #fff; font-size: clamp(16px, 3.6vw, 24px);
+    min-height: 84px; border-radius: 16px; padding: 12px 14px; font-weight: 700; position: relative; width: 100%;
+  }
+  .opt .shape { font-size: 26px; flex: none; width: 32px; text-align: center; }
+  .o0 { background: var(--a0); } .o1 { background: var(--a1); } .o2 { background: var(--a2); } .o3 { background: var(--a3); }
+  .opt.dim { opacity: .28; }
+  .opt.right { outline: 4px solid #fff; box-shadow: 0 0 0 8px rgba(255,255,255,.18); }
+  .opt .count { margin-left: auto; background: rgba(0,0,0,.25); border-radius: 999px; padding: 2px 10px; font-size: 16px; }
+  .opt .mine { position: absolute; top: -8px; right: -6px; background: #fff; color: #111; border-radius: 999px; font-size: 12px; padding: 2px 8px; }
+  .player-opts { grid-template-columns: 1fr 1fr; }
+  .player-opts .opt { min-height: 120px; font-size: 18px; flex-direction: column; justify-content: center; text-align: center; }
+  .timer { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .bigtimer { font-size: clamp(56px, 14vw, 110px); font-weight: 900; color: var(--gold); text-align: center; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; background: rgba(255,255,255,.12); border-radius: 99px; overflow: hidden; margin: 8px 0; }
+  .bar > div { height: 100%; background: var(--gold); width: 100%; transition: width .25s linear; }
+  .board { list-style: none; padding: 0; margin: 0; }
+  .board li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); margin: 8px 0; font-size: clamp(16px, 3.5vw, 22px); }
+  .board .rank { font-weight: 900; width: 34px; text-align: center; color: var(--gold); }
+  .board .nm { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board .pts { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .board .delta { font-size: 14px; color: var(--ok); width: 56px; text-align: right; }
+  .board li.me { border-color: var(--gold); }
+  .board li.ud { border-color: #b27bff; }
+  .udbadge { font-size: 13px; background: #5b2a99; color: #fff; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .cats { display: grid; gap: 12px; }
+  .cat { display: flex; align-items: center; gap: 14px; background: var(--card); border: 2px solid var(--line); color: var(--text); text-align: left; min-height: 74px; font-size: 20px; width: 100%; }
+  .cat .em { font-size: 34px; }
+  .cat .n { margin-left: auto; font-size: 18px; color: var(--gold); }
+  .cat.win { border-color: var(--gold); background: #3a3410; }
+  .cat.chosen { border-color: var(--gold); }
+  .hero { font-size: clamp(60px, 18vw, 120px); text-align: center; line-height: 1; margin-top: 18px; }
+  .result { text-align: center; font-size: clamp(28px, 7vw, 48px); font-weight: 900; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .hostbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 8px; align-items: center;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(8,26,19,.95); border-top: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+  }
+  .hostbar .main { flex: 1; font-size: 20px; min-height: 58px; }
+  .podium { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 8px; margin: 20px 0; text-align: center; }
+  .podium .col { background: var(--card); border: 1px solid var(--line); border-radius: 14px 14px 0 0; padding: 10px 6px; }
+  .podium .p1 { height: 190px; background: #4a3d0a; border-color: var(--gold); }
+  .podium .p2 { height: 150px; } .podium .p3 { height: 120px; }
+  .podium .medal { font-size: 36px; }
+  .podium .pn { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .overlay { position: fixed; inset: 0; background: rgba(5,18,13,.94); z-index: 10; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .overlay .inner { text-align: center; max-width: 420px; width: 100%; }
+  .small { font-size: 14px; }
+  a { color: var(--gold); }
+  .linkrow { word-break: break-all; font-size: 14px; }
+  .screen #app { max-width: 1100px; }
+  .screen .qtext { font-size: 46px; }
+  .screen .opt { min-height: 100px; font-size: 30px; }
+  .screen .qr { width: min(42vh, 300px); }
+  @media (min-width: 1000px) and (min-height: 650px) { .screen #app { zoom: 1.2; } }
+  @media (min-width: 1600px) and (min-height: 950px) { .screen #app { zoom: 1.6; } }
+  @media (min-width: 900px) { .lobby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; } }
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<div id="app"><p class="center muted" style="margin-top:40vh">Loading…</p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="questions.js"></script>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// The Underdog Christmas Quiz
+// One page, three roles chosen by the URL:
+//   ?host                 the quiz master's phone (runs the game)
+//   ?room=CODE            a player
+//   ?room=CODE&screen     optional big-screen view (TV / projector)
+// The host's browser is the single source of truth. Everyone talks over a
+// Supabase Realtime broadcast channel; nothing is stored in the database.
+// ---------------------------------------------------------------------------
+
+const SUPABASE_URL = "https://uychhwxjgpupvsjduplw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_i6ViLAopcaV5li8HTJnZ9A_qfP1RWgS";
+
+const params = new URLSearchParams(location.search);
+const num = (k, d) => { const v = parseFloat(params.get(k)); return isFinite(v) && v >= 0 ? v : d; };
+const Q_MS = num("qtime", 20) * 1000;     // answer time per question
+const READY_MS = num("ready", 3) * 1000;  // "get ready" before answers open
+const V_MS = num("vtime", 15) * 1000;     // voting time
+const ROUNDS = 5, PER_ROUND = 3, TOTAL = ROUNDS * PER_ROUND;
+const CATS = window.QUIZ_CATEGORIES;
+const BANK = window.QUIZ_QUESTIONS;
+const SHAPES = ["▲", "◆", "●", "■"];
+const app = document.getElementById("app");
+
+// ---------- small helpers ----------
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const catById = id => CATS.find(c => c.id === id) || { id, name: id, emoji: "❓" };
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const baseUrl = () => location.origin + location.pathname;
+const joinUrl = code => baseUrl() + "?room=" + code;
+const screenUrl = code => baseUrl() + "?room=" + code + "&screen";
+
+const qrCache = {};
+function qrSvg(text) {
+  if (qrCache[text]) return qrCache[text];
+  try { const q = qrcode(0, "M"); q.addData(text); q.make(); return (qrCache[text] = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })); }
+  catch { return ""; }
+}
+
+let wakeLock = null;
+function keepAwake() {
+  try { if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request("screen").then(l => { wakeLock = l; l.addEventListener("release", () => { wakeLock = null; }); }).catch(() => {}); } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && wakeLock === null && started) keepAwake(); });
+let started = false;
+
+function snow() {
+  const el = document.getElementById("snow");
+  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 22; i++) {
+    const f = document.createElement("i");
+    f.textContent = "❄";
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.fontSize = 8 + Math.random() * 14 + "px";
+    f.style.animationDuration = 9 + Math.random() * 14 + "s";
+    f.style.animationDelay = -Math.random() * 20 + "s";
+    el.appendChild(f);
+  }
+}
+
+// Render only when the markup actually changes, so heartbeats don't flicker
+// the page or steal focus from inputs.
+let lastHtml = "";
+function paint(html) { if (html !== lastHtml) { app.innerHTML = html; lastHtml = html; } tick(); }
+
+// Countdown elements carry data-deadline (local ms) and data-span (total ms).
+function tick() {
+  const now = Date.now();
+  app.querySelectorAll("[data-deadline]").forEach(el => {
+    const left = Math.max(0, +el.dataset.deadline - now);
+    if (el.dataset.kind === "bar") el.firstElementChild.style.width = (100 * left / (+el.dataset.span || 1)) + "%";
+    else el.textContent = Math.ceil(left / 1000);
+  });
+}
+setInterval(tick, 200);
+
+// ---------- realtime transport ----------
+let channel = null, connected = false;
+function connect(code, onMsg) {
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  channel = sb.channel("underdog-xmas-" + code, { config: { broadcast: { self: false, ack: false } } });
+  channel.on("broadcast", { event: "m" }, ({ payload }) => { try { onMsg(payload); } catch (e) { console.error(e); } });
+  channel.subscribe(status => {
+    connected = status === "SUBSCRIBED";
+    document.querySelectorAll(".conn").forEach(d => d.classList.toggle("on", connected));
+    if (connected) onMsg({ t: "_connected" });
+  });
+}
+function send(payload) { if (channel) channel.send({ type: "broadcast", event: "m", payload }).catch(() => {}); }
+const connDot = () => `<span class="conn ${connected ? "on" : ""}" title="connection"></span>`;
+
+// ---------- shared rendering (host phone + big screen) ----------
+function header(S) {
+  const c = S.q ? catById(S.q.cat) : null;
+  return `<div class="topline"><span class="tag">Round ${S.round}/${ROUNDS} · Q ${S.qNo}/${TOTAL} ${connDot()}</span>
+    ${c ? `<span class="tag">${c.emoji} ${esc(c.name)}</span>` : ""}</div>`;
+}
+
+function boardHtml(S, meId, limit) {
+  const showUd = S.phase === "leaderboard" && S.voteNext;
+  const list = limit ? S.players.slice(0, limit) : S.players;
+  return `<ol class="board">${list.map(p => `
+    <li class="${p.id === meId ? "me" : ""} ${showUd && p.underdog ? "ud" : ""}">
+      <span class="rank">${p.rank}</span><span class="nm">${esc(p.name)}</span>
+      ${showUd && p.underdog ? `<span class="udbadge">🐶 underdog</span>` : ""}
+      ${S.phase === "leaderboard" && p.last && p.last.points ? `<span class="delta">+${p.last.points}</span>` : `<span class="delta"></span>`}
+      <span class="pts">${p.score}</span></li>`).join("")}</ol>`;
+}
+
+function sharedView(S, mode, local) {
+  const isHost = mode === "host";
+  if (S.phase === "lobby") {
+    const url = joinUrl(S.code);
+    return `<div class="topline"><span class="tag">Lobby</span><span>${connDot()}</span></div>
+      <h1 class="center"><span class="dog">🐶</span> The Underdog Christmas Quiz</h1>
+      <div class="lobby-grid"><div class="center">
+        <div class="muted">Scan to join</div>
+        <div class="qr">${qrSvg(url)}</div>
+        <div class="muted small">or go to</div><div class="linkrow">${esc(url.replace(/^https?:\/\//, ""))}</div>
+        <div class="muted small" style="margin-top:8px">Room code</div><div class="code">${esc(S.code)}</div>
+      </div><div>
+        <h2 class="center">${S.players.length} player${S.players.length === 1 ? "" : "s"} in</h2>
+        <div class="chips">${S.players.map(p => `<span class="chip">${esc(p.name)}${isHost ? `<button data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>` : ""}</span>`).join("") || `<span class="muted">Waiting for the first brave elf…</span>`}</div>
+        <div class="card small"><b>How it works:</b> 15 questions in 5 rounds. Faster correct answers score more.
+          Before rounds 2–5, the <b>three lowest scorers</b> 🐶 vote on the next category.</div>
+        ${isHost ? `<p class="small muted center">Big-screen view: <a href="${esc(screenUrl(S.code))}" target="_blank">${esc(screenUrl(S.code).replace(/^https?:\/\//, ""))}</a></p>` : ""}
+      </div></div>`;
+  }
+  if (S.phase === "question" || S.phase === "reveal") {
+    const q = S.q, rev = S.phase === "reveal";
+    const ready = !rev && local.openAt > Date.now();
+    let body;
+    if (ready) body = `<div class="bigtimer" data-deadline="${local.openAt}">${Math.ceil((local.openAt - Date.now()) / 1000)}</div><p class="center muted">Get ready…</p>`;
+    else body = `<div class="opts">${q.options.map((o, i) => `
+        <div class="opt o${i} ${rev ? (i === q.correct ? "right" : "dim") : ""}"><span class="shape">${SHAPES[i]}</span><span>${esc(o)}</span>
+        ${rev ? `<span class="count">${q.counts[i]}</span>` : ""}</div>`).join("")}</div>`;
+    const timer = !rev && !ready ? `<div class="bar" data-kind="bar" data-deadline="${local.closeAt}" data-span="${Q_MS}"><div></div></div>
+        <div class="topline"><span class="timer" data-deadline="${local.closeAt}"></span><span class="muted">${S.answeredCount}/${S.players.length} answered</span></div>` : "";
+    const after = rev ? `<p class="center muted">${S.players.filter(p => p.last && p.last.correct).length} of ${S.players.length} got it right</p>` : "";
+    return header(S) + `<div class="qtext">${esc(q.text)}</div>` + timer + body + after;
+  }
+  if (S.phase === "leaderboard") {
+    return header(S) + `<h2 class="center">Leaderboard</h2>${boardHtml(S, null, 12)}
+      ${S.voteNext ? `<p class="center">🐶 The underdogs pick the category for round ${S.round + 1}!</p>` : ""}`;
+  }
+  if (S.phase === "vote" || S.phase === "voteResult") {
+    const v = S.vote, res = S.phase === "voteResult";
+    const names = v.voters.map(id => (S.players.find(p => p.id === id) || {}).name).filter(Boolean);
+    return `<div class="topline"><span class="tag">Underdog vote · round ${v.round}</span><span>${connDot()}</span></div>
+      <h2 class="center">${res ? "The underdogs have chosen!" : "🐶 The underdogs are choosing…"}</h2>
+      <p class="center muted">${names.map(esc).join(", ")}</p>
+      ${res ? "" : `<div class="bigtimer" data-deadline="${local.voteEnd}"></div><p class="center muted">${v.votedCount}/${v.voters.length} voted</p>`}
+      <div class="cats">${CATS.map(c => `<div class="cat btn ${res && v.winner === c.id ? "win" : ""}"><span class="em">${c.emoji}</span><span>${esc(c.name)}</span>
+        ${res ? `<span class="n">${v.tally[c.id] || 0} vote${(v.tally[c.id] || 0) === 1 ? "" : "s"}</span>` : ""}</div>`).join("")}</div>
+      ${res && v.random ? `<p class="center muted small">${v.votedCount ? "A tie — Santa flipped a coin." : "Nobody voted — Santa picked at random."}</p>` : ""}`;
+  }
+  if (S.phase === "final") return finalHtml(S, null);
+  return "";
+}
+
+function finalHtml(S, meId) {
+  const top = S.players.slice(0, 3);
+  const col = (p, cls, medal) => p ? `<div class="col ${cls}"><div class="medal">${medal}</div><div class="pn">${esc(p.name)}</div><div class="gold">${p.score}</div></div>` : `<div></div>`;
+  return `<h1 class="center">🎉 Final results</h1>
+    <div class="podium">${col(top[1], "p2", "🥈")}${col(top[0], "p1", "🥇")}${col(top[2], "p3", "🥉")}</div>
+    ${boardHtml(S, meId)}<p class="center muted">God jul! 🎄</p>`;
+}
+
+// ---------- HOST ----------
+let G = null;
+const HOST_KEY = "underdog-host-game";
+
+function newGame() {
+  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  let code = ""; for (let i = 0; i < 4; i++) code += pick(letters.split(""));
+  G = { v: 1, code, created: Date.now(), phase: "lobby", players: {}, joinOrder: [], kicked: [],
+        qNo: 0, round: 0, used: {}, queue: [], cur: null, answers: {}, vote: null };
+  saveHost();
+}
+function saveHost() { store.set(HOST_KEY, G); }
+
+function sortedPlayers() {
+  const list = G.joinOrder.filter(id => G.players[id]).map(id => G.players[id]);
+  const sorted = list.slice().sort((a, b) => b.score - a.score || a.joined - b.joined);
+  let rank = 0, prev = null;
+  sorted.forEach((p, i) => { if (p.score !== prev) { rank = i + 1; prev = p.score; } p._rank = rank; });
+  return sorted;
+}
+function underdogIds() {
+  const asc = sortedPlayers().reverse();
+  if (asc.length <= 3) return asc.map(p => p.id);
+  const thr = asc[2].score;
+  return asc.filter(p => p.score <= thr).map(p => p.id);
+}
+
+function publicState() {
+  const now = Date.now(), S = { t: "state", code: G.code, phase: G.phase, qNo: G.qNo, round: G.round, kicked: G.kicked };
+  const sorted = sortedPlayers();
+  const voteNext = G.phase === "leaderboard" && G.qNo % PER_ROUND === 0 && G.qNo < TOTAL;
+  const ud = voteNext ? new Set(underdogIds()) : null;
+  S.voteNext = voteNext;
+  S.players = sorted.map(p => ({ id: p.id, name: p.name, score: p.score, rank: p._rank, last: p.last || null,
+    answered: !!G.answers[p.id], underdog: ud ? ud.has(p.id) : false }));
+  if (G.phase === "lobby") S.players.sort((a, b) => G.joinOrder.indexOf(a.id) - G.joinOrder.indexOf(b.id));
+  S.answeredCount = Object.keys(G.answers).filter(id => G.players[id]).length;
+  if (G.cur && (G.phase === "question" || G.phase === "reveal" || G.phase === "leaderboard")) {
+    const c = G.cur;
+    S.q = { cat: c.cat, text: c.text, options: c.options, openIn: Math.max(0, c.openAt - now), left: Math.max(0, c.closeAt - now) };
+    if (G.phase !== "question") { S.q.correct = c.correct; S.q.counts = c.counts; }
+  }
+  if (G.vote && (G.phase === "vote" || G.phase === "voteResult")) {
+    const v = G.vote;
+    S.vote = { round: v.round, voters: v.voters, voted: Object.keys(v.votes), votedCount: Object.keys(v.votes).length,
+      left: Math.max(0, v.endsAt - now), winner: G.phase === "voteResult" ? v.winner : null,
+      tally: G.phase === "voteResult" ? v.tally : null, random: G.phase === "voteResult" ? v.random : false };
+  }
+  return S;
+}
+
+let lastBroadcast = 0;
+function broadcast() { saveHost(); lastBroadcast = Date.now(); send(publicState()); renderHost(); }
+
+function takeQuestion(cat) {
+  const avail = c => BANK[c].map((_, i) => i).filter(i => !(G.used[c] || []).includes(i));
+  if (!avail(cat).length) cat = CATS.map(c => c.id).find(c => avail(c).length) || cat;
+  const i = pick(avail(cat));
+  (G.used[cat] = G.used[cat] || []).push(i);
+  return { cat, i };
+}
+function startQuiz() {
+  G.round = 1;
+  G.queue = shuffle(CATS.map(c => c.id)).slice(0, PER_ROUND).map(takeQuestion);
+  while (G.queue.length < PER_ROUND) G.queue.push(takeQuestion(pick(CATS).id));
+  nextQuestion();
+}
+function nextQuestion() {
+  const ref = G.queue.shift(), src = BANK[ref.cat][ref.i];
+  const perm = shuffle([0, 1, 2, 3]);
+  const now = Date.now();
+  G.qNo++;
+  G.cur = { cat: ref.cat, text: src.q, options: perm.map(k => src.options[k]), correct: perm.indexOf(0),
+            openAt: now + READY_MS, closeAt: now + READY_MS + Q_MS, counts: [0, 0, 0, 0] };
+  G.answers = {};
+  Object.values(G.players).forEach(p => { p.last = null; });
+  G.phase = "question";
+  broadcast();
+}
+function reveal() {
+  const c = G.cur;
+  c.counts = [0, 0, 0, 0];
+  Object.values(G.players).forEach(p => {
+    const a = G.answers[p.id];
+    const correct = !!a && a.choice === c.correct;
+    const points = correct ? Math.round(500 + 500 * (1 - a.elapsed / Q_MS)) : 0;
+    if (a) c.counts[a.choice]++;
+    p.score += points;
+    p.last = { answered: !!a, choice: a ? a.choice : null, correct, points };
+  });
+  G.phase = "reveal";
+  broadcast();
+}
+function startVote() {
+  const voters = underdogIds();
+  G.vote = { round: G.round + 1, voters, votes: {}, endsAt: Date.now() + V_MS, winner: null, tally: null, random: false };
+  G.phase = "vote";
+  if (!voters.length) return closeVote();
+  broadcast();
+}
+function closeVote() {
+  const v = G.vote, tally = {};
+  CATS.forEach(c => { tally[c.id] = 0; });
+  Object.values(v.votes).forEach(c => { tally[c] = (tally[c] || 0) + 1; });
+  const max = Math.max(...Object.values(tally));
+  const top = Object.keys(tally).filter(k => tally[k] === max);
+  v.tally = tally; v.winner = pick(top); v.random = top.length > 1;
+  G.round = v.round;
+  G.queue = []; for (let i = 0; i < PER_ROUND; i++) G.queue.push(takeQuestion(v.winner));
+  G.phase = "voteResult";
+  broadcast();
+}
+function hostNext() {
+  keepAwake(); started = true;
+  switch (G.phase) {
+    case "lobby": if (Object.keys(G.players).length) startQuiz(); break;
+    case "question": reveal(); break;
+    case "reveal": G.phase = "leaderboard"; broadcast(); break;
+    case "leaderboard":
+      if (G.qNo >= TOTAL) { G.phase = "final"; broadcast(); }
+      else if (G.qNo % PER_ROUND === 0) startVote();
+      else nextQuestion();
+      break;
+    case "vote": closeVote(); break;
+    case "voteResult": nextQuestion(); break;
+  }
+}
+function nextLabel() {
+  switch (G.phase) {
+    case "lobby": return Object.keys(G.players).length ? "Start the quiz ▶" : "Waiting for players…";
+    case "question": return "End timer";
+    case "reveal": return "Leaderboard ▶";
+    case "leaderboard": return G.qNo >= TOTAL ? "Final results 🏆" : G.qNo % PER_ROUND === 0 ? "Underdog vote 🐶" : "Next question ▶";
+    case "vote": return "End vote";
+    case "voteResult": return `Start round ${G.round} ▶`;
+    default: return "";
+  }
+}
+
+function hostOnMsg(m) {
+  if (m.t === "_connected" || m.t === "hello") { send(publicState()); return; }
+  if (m.t === "join") {
+    if (!m.pid || G.kicked.includes(m.pid)) { send(publicState()); return; }
+    if (!G.players[m.pid]) {
+      let name = String(m.name || "").trim().slice(0, 16) || "Elf";
+      const taken = new Set(Object.values(G.players).map(p => p.name.toLowerCase()));
+      let n = name, k = 2; while (taken.has(n.toLowerCase())) n = name.slice(0, 13) + " " + k++;
+      G.players[m.pid] = { id: m.pid, name: n, score: 0, joined: Date.now(), last: null };
+      G.joinOrder.push(m.pid);
+    }
+    broadcast(); return;
+  }
+  if (m.t === "answer") {
+    const p = G.players[m.pid], c = G.cur;
+    if (!p || G.phase !== "question" || m.qNo !== G.qNo || G.answers[m.pid]) { send(publicState()); return; }
+    const now = Date.now();
+    if (now > c.closeAt + 1500 || !(m.choice >= 0 && m.choice < 4)) return;
+    G.answers[m.pid] = { choice: m.choice, elapsed: Math.min(Q_MS, Math.max(0, now - c.openAt)) };
+    if (Object.keys(G.players).every(id => G.answers[id])) reveal(); else broadcast();
+    return;
+  }
+  if (m.t === "vote") {
+    const v = G.vote;
+    if (G.phase !== "vote" || !v || m.round !== v.round || !v.voters.includes(m.pid) || v.votes[m.pid] || !CATS.some(c => c.id === m.cat)) { send(publicState()); return; }
+    v.votes[m.pid] = m.cat;
+    if (v.voters.every(id => v.votes[id])) closeVote(); else broadcast();
+  }
+}
+
+function renderHost() {
+  if (!G) return;
+  const S = publicState();
+  const local = G.cur ? { openAt: G.cur.openAt, closeAt: G.cur.closeAt } : {};
+  if (G.vote) local.voteEnd = G.vote.endsAt;
+  const label = nextLabel();
+  const canNext = G.phase !== "final" && !(G.phase === "lobby" && !Object.keys(G.players).length);
+  const bar = `<div class="hostbar">
+      <button class="ghost" data-act="menu" aria-label="Menu">☰</button>
+      ${G.phase === "final" ? `<button class="main" data-act="newgame">New game</button>` :
+        `<button class="main" data-act="next" ${canNext ? "" : "disabled"}>${esc(label)}</button>`}</div>`;
+  paint(sharedView(S, "host", local) + bar + (menuOpen ? menuHtml() : ""));
+}
+let menuOpen = false;
+function menuHtml() {
+  return `<div class="overlay" data-act="closemenu"><div class="inner stack" data-stop>
+    <div class="code">${esc(G.code)}</div>
+    <div class="qr">${qrSvg(joinUrl(G.code))}</div>
+    <p class="muted small">Latecomers can scan this to join at any time.</p>
+    <p class="small"><a href="${esc(screenUrl(G.code))}" target="_blank">Open big-screen view</a></p>
+    <button class="ghost wide" data-act="closemenu">Close</button>
+    <button class="red wide" data-act="abandon">End game and start over</button></div></div>`;
+}
+
+function startHost(resume) {
+  started = true;
+  if (!resume) newGame();
+  document.title = "Host · " + G.code + " · Underdog Quiz";
+  connect(G.code, hostOnMsg);
+  setInterval(() => {
+    const now = Date.now();
+    if (G.phase === "question" && now >= G.cur.closeAt + 300) reveal();
+    else if (G.phase === "vote" && now >= G.vote.endsAt + 300) closeVote();
+    else if (now - lastBroadcast > 2000) broadcast();
+    else renderHost();
+  }, 250);
+  app.onclick = e => {
+    const t = e.target.closest("[data-act],[data-kick]");
+    if (!t) return;
+    if (t.dataset.kick) { const id = t.dataset.kick; delete G.players[id]; G.joinOrder = G.joinOrder.filter(x => x !== id); G.kicked.push(id); broadcast(); return; }
+    const act = t.dataset.act;
+    if (act === "next") hostNext();
+    else if (act === "menu") { menuOpen = true; renderHost(); }
+    else if (act === "closemenu" && !e.target.closest("[data-stop]") || act === "closemenu" && t.tagName === "BUTTON") { menuOpen = false; renderHost(); }
+    else if (act === "abandon") { if (confirmAbandon()) { store.del(HOST_KEY); location.href = baseUrl() + "?host"; } }
+    else if (act === "newgame") { store.del(HOST_KEY); location.href = baseUrl() + "?host"; }
+  };
+  broadcast();
+}
+let abandonArmed = 0;
+function confirmAbandon() {
+  // Two taps within 3 s instead of a blocking confirm() dialog.
+  if (Date.now() - abandonArmed < 3000) return true;
+  abandonArmed = Date.now();
+  const b = app.querySelector('[data-act="abandon"]'); if (b) b.textContent = "Tap again to end the game";
+  return false;
+}
+
+function hostEntry() {
+  const saved = store.get(HOST_KEY);
+  if (saved && saved.v === 1 && Date.now() - saved.created < 12 * 3600e3 && saved.phase !== "final") {
+    paint(`<h1 class="center"><span class="dog">🐶</span> Host</h1><div class="card stack center">
+      <p>You have a game in progress: <b class="gold">${esc(saved.code)}</b><br><span class="muted">${Object.keys(saved.players).length} players · question ${saved.qNo}/${TOTAL}</span></p>
+      <button class="wide" data-act="resume">Resume game ${esc(saved.code)}</button>
+      <button class="ghost wide" data-act="fresh">Start a new game</button></div>`);
+    app.onclick = e => {
+      const a = e.target.closest("[data-act]"); if (!a) return;
+      app.onclick = null; keepAwake();
+      if (a.dataset.act === "resume") { G = saved; startHost(true); } else startHost(false);
+    };
+  } else startHost(false);
+}
+
+// ---------- PLAYER ----------
+let P = null;            // { code, pid, name }
+let S = null;            // latest state from host
+let local = {};          // local deadlines for the current question / vote
+let myAnswer = {};       // qNo -> choice
+let myVote = {};         // round -> cat
+let joinedAt = 0;
+
+function playerEntry(code, screenMode) {
+  code = code.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+  if (screenMode) { document.body.classList.add("screen"); return startScreen(code); }
+  const saved = store.get("underdog-player-" + code);
+  P = { code, pid: saved?.pid || uid(), name: saved?.name || "" };
+  connect(code, playerOnMsg);
+  setInterval(playerHeartbeat, 2000);
+  app.onclick = playerClick;
+  app.onsubmit = e => {
+    e.preventDefault();
+    const name = (app.querySelector("input[name=name]")?.value || "").trim();
+    if (!name) return;
+    P.name = name.slice(0, 16);
+    store.set("underdog-player-" + code, { pid: P.pid, name: P.name });
+    keepAwake(); started = true;
+    send({ t: "join", pid: P.pid, name: P.name });
+    renderPlayer();
+  };
+  if (P.name) setTimeout(() => send({ t: "join", pid: P.pid, name: P.name }), 300);
+  renderPlayer();
+}
+
+function updateLocalDeadlines(st) {
+  const now = Date.now();
+  const near = (a, b) => a && Math.abs(a - b) < 600;
+  if (st.q) {
+    const o = now + st.q.openIn, c = now + st.q.left;
+    if (local.qNo !== st.qNo) local = { qNo: st.qNo };
+    if (!near(local.openAt, o)) local.openAt = o;
+    if (!near(local.closeAt, c)) local.closeAt = c;
+  }
+  if (st.vote) { const v = now + st.vote.left; if (!near(local.voteEnd, v)) local.voteEnd = v; }
+}
+
+function playerOnMsg(m) {
+  if (m.t === "_connected") { send({ t: "hello" }); if (P.name) send({ t: "join", pid: P.pid, name: P.name }); renderPlayer(); return; }
+  if (m.t !== "state") return;
+  S = m; updateLocalDeadlines(m);
+  renderPlayer();
+}
+function playerHeartbeat() {
+  if (!P.name) return;
+  const me = S && S.players.find(p => p.id === P.pid);
+  if (S && S.kicked.includes(P.pid)) return;
+  if (!me) { send({ t: "join", pid: P.pid, name: P.name }); return; }
+  // Re-send an answer or vote the host hasn't acknowledged yet.
+  if (S.phase === "question" && myAnswer[S.qNo] !== undefined && !me.answered) send({ t: "answer", pid: P.pid, qNo: S.qNo, choice: myAnswer[S.qNo] });
+  if (S.phase === "vote" && myVote[S.vote.round] && !S.vote.voted.includes(P.pid)) send({ t: "vote", pid: P.pid, round: S.vote.round, cat: myVote[S.vote.round] });
+}
+function playerClick(e) {
+  const a = e.target.closest("[data-answer],[data-vote],[data-act]");
+  if (!a || !S) return;
+  if (a.dataset.answer !== undefined && S.phase === "question" && myAnswer[S.qNo] === undefined) {
+    myAnswer[S.qNo] = +a.dataset.answer;
+    if (navigator.vibrate) try { navigator.vibrate(30); } catch {}
+    send({ t: "answer", pid: P.pid, qNo: S.qNo, choice: myAnswer[S.qNo] });
+    renderPlayer();
+  } else if (a.dataset.vote && S.phase === "vote" && !myVote[S.vote.round]) {
+    myVote[S.vote.round] = a.dataset.vote;
+    send({ t: "vote", pid: P.pid, round: S.vote.round, cat: a.dataset.vote });
+    renderPlayer();
+  } else if (a.dataset.act === "rename") {
+    store.del("underdog-player-" + P.code); P = { code: P.code, pid: uid(), name: "" }; S = null; lastHtml = ""; renderPlayer();
+  }
+}
+
+function renderPlayer() {
+  const top = `<div class="topline"><span class="tag">🐶 Underdog Quiz · ${esc(P.code)}</span><span>${P.name ? esc(P.name) : ""}${connDot()}</span></div>`;
+  if (!P.name) {
+    return paint(top + `<h1 class="center" style="margin-top:8vh"><span class="dog">🐶</span><br>The Underdog Christmas Quiz</h1>
+      <form class="card stack"><label class="muted" for="nm">Your name</label>
+      <input id="nm" name="name" maxlength="16" autocomplete="nickname" placeholder="e.g. Rudolf" required>
+      <button class="wide" type="submit">Join the quiz</button></form>`);
+  }
+  if (S && S.kicked.includes(P.pid)) {
+    return paint(top + `<div class="hero">🙈</div><p class="center">The host removed you from the game.</p><button class="wide" data-act="rename">Join with another name</button>`);
+  }
+  const me = S && S.players.find(p => p.id === P.pid);
+  if (!S || !me) return paint(top + `<div class="hero">⏳</div><p class="center">${connected ? "Joining the game…" : "Connecting…"}</p>
+    <p class="center muted small">If this takes long, check the room code: <b>${esc(P.code)}</b></p>`);
+
+  const n = S.players.length;
+  const rankLine = `<p class="center muted">You're <b class="gold">#${me.rank}</b> of ${n} with <b>${me.score}</b> points</p>`;
+  if (S.phase === "lobby") return paint(top + `<div class="hero">🎄</div><h2 class="center">You're in, ${esc(me.name)}!</h2>
+    <p class="center muted">${n} player${n === 1 ? "" : "s"} waiting. Watch the host — the quiz starts soon.</p>
+    <div class="card small">Faster correct answers score more. Before rounds 2–5, the three lowest scorers 🐶 choose the next category.</div>`);
+
+  const cat = S.q ? catById(S.q.cat) : null;
+  const qHead = `<div class="topline"><span class="tag">Q ${S.qNo}/${TOTAL}</span>${cat ? `<span class="tag">${cat.emoji} ${esc(cat.name)}</span>` : ""}</div>`;
+
+  if (S.phase === "question") {
+    const mine = myAnswer[S.qNo];
+    if (local.openAt > Date.now()) {
+      setTimeout(renderPlayer, Math.max(50, local.openAt - Date.now() + 20));
+      return paint(top + qHead + `<div class="qtext">${esc(S.q.text)}</div><div class="bigtimer" data-deadline="${local.openAt}"></div><p class="center muted">Get ready…</p>`);
+    }
+    if (mine !== undefined) return paint(top + qHead + `<div class="qtext" style="font-size:20px">${esc(S.q.text)}</div>
+      <div class="opt o${mine}" style="justify-content:center;min-height:90px"><span class="shape">${SHAPES[mine]}</span>${esc(S.q.options[mine])}</div>
+      <p class="center" style="margin-top:18px">Answer locked in ✓</p><p class="center muted">${S.answeredCount}/${n} answered · <span class="timer" data-deadline="${local.closeAt}"></span>s left</p>`);
+    if (local.closeAt <= Date.now()) return paint(top + qHead + `<div class="hero">⏰</div><p class="center">Time's up!</p>`);
+    return paint(top + qHead + `<div class="qtext" style="font-size:clamp(19px,5vw,28px)">${esc(S.q.text)}</div>
+      <div class="bar" data-kind="bar" data-deadline="${local.closeAt}" data-span="${Q_MS}"><div></div></div>
+      <div class="opts player-opts">${S.q.options.map((o, i) => `<button class="opt o${i}" data-answer="${i}"><span class="shape">${SHAPES[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`);
+  }
+  if (S.phase === "reveal" || S.phase === "leaderboard") {
+    const l = me.last || {};
+    const correctText = S.q ? `${SHAPES[S.q.correct]} ${esc(S.q.options[S.q.correct])}` : "";
+    const verdict = l.correct ? `<div class="hero">🎉</div><div class="result ok">Correct! +${l.points}</div>`
+      : l.answered ? `<div class="hero">❄️</div><div class="result bad">Not this time</div>`
+      : `<div class="hero">⏰</div><div class="result bad">Too slow!</div>`;
+    const extra = S.phase === "leaderboard"
+      ? `<h2 class="center">Leaderboard</h2>${boardHtml(S, P.pid, 5)}${S.voteNext ? (me.underdog
+          ? `<div class="card center"><b>🐶 You're an underdog!</b><br>You'll get to vote for the next category.</div>`
+          : `<p class="center muted">🐶 The underdogs choose the next category…</p>`) : ""}`
+      : `<p class="center">Answer: <b>${correctText}</b></p>`;
+    return paint(top + qHead + verdict + rankLine + extra);
+  }
+  if (S.phase === "vote") {
+    const v = S.vote, isVoter = v.voters.includes(P.pid), mine = myVote[v.round];
+    if (!isVoter) {
+      const names = v.voters.map(id => (S.players.find(p => p.id === id) || {}).name).filter(Boolean);
+      return paint(top + `<div class="hero">🐶</div><h2 class="center">The underdogs are choosing…</h2>
+        <p class="center muted">${names.map(esc).join(", ")}</p><div class="bigtimer" data-deadline="${local.voteEnd}"></div>${rankLine}`);
+    }
+    if (mine) return paint(top + `<div class="hero">🗳️</div><h2 class="center">Vote cast: ${catById(mine).emoji} ${esc(catById(mine).name)}</h2>
+      <p class="center muted">${v.votedCount}/${v.voters.length} underdogs have voted</p><div class="bigtimer" data-deadline="${local.voteEnd}"></div>`);
+    return paint(top + `<h2 class="center">🐶 You're an underdog!</h2><p class="center">Pick the category for round ${v.round}:</p>
+      <div class="bigtimer" data-deadline="${local.voteEnd}" style="font-size:44px"></div>
+      <div class="cats">${CATS.map(c => `<button class="cat" data-vote="${c.id}"><span class="em">${c.emoji}</span><span>${esc(c.name)}</span></button>`).join("")}</div>`);
+  }
+  if (S.phase === "voteResult") {
+    const c = catById(S.vote.winner);
+    return paint(top + `<div class="hero">${c.emoji}</div><h2 class="center">Round ${S.vote.round}: ${esc(c.name)}</h2>
+      <p class="center muted">${S.vote.random ? (S.vote.votedCount ? "It was a tie — Santa flipped a coin." : "Nobody voted — Santa picked at random.") : "Chosen by the underdogs 🐶"}</p>${rankLine}`);
+  }
+  if (S.phase === "final") return paint(top + `<div class="result" style="margin-top:12px">You finished <span class="gold">#${me.rank}</span>!</div>` + finalHtml(S, P.pid));
+  paint(top);
+}
+
+// ---------- BIG SCREEN ----------
+function startScreen(code) {
+  let lastState = null;
+  const draw = () => {
+    if (!lastState) return paint(`<div class="topline"><span class="tag">Big screen · ${esc(code)}</span><span>${connDot()}</span></div><div class="hero">📺</div><p class="center">Waiting for the host…</p>`);
+    paint(sharedView(lastState, "screen", local));
+  };
+  connect(code, m => {
+    if (m.t === "_connected") { send({ t: "hello" }); return draw(); }
+    if (m.t !== "state") return;
+    lastState = m; updateLocalDeadlines(m); draw();
+  });
+  setInterval(draw, 250);
+  draw();
+}
+
+// ---------- LANDING ----------
+function landing() {
+  paint(`<h1 class="center" style="margin-top:8vh"><span class="dog">🐶</span><br>The Underdog Christmas Quiz</h1>
+    <form class="card stack" id="joinf"><label class="muted" for="rc">Room code</label>
+      <input id="rc" name="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" required style="letter-spacing:.2em;text-transform:uppercase">
+      <button class="wide" type="submit">Join a game</button></form>
+    <p class="center"><a href="?host">I'm the host →</a></p>`);
+  app.onsubmit = e => { e.preventDefault(); const c = new FormData(e.target).get("code"); if (c) location.href = joinUrl(String(c).toUpperCase()); };
+}
+
+// ---------- boot ----------
+snow();
+if (!window.supabase || !window.QUIZ_QUESTIONS) {
+  app.innerHTML = `<div class="card center"><p>Couldn't load the quiz. Check your internet connection and reload.</p></div>`;
+} else if (params.has("host")) hostEntry();
+else if (params.get("room")) playerEntry(params.get("room"), params.has("screen"));
+else landing();
+</script>
+</body>
+</html>
